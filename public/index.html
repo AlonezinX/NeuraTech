@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel NeuraBOT - Completo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 Painel NeuraBOT Completo</h1>
+            <p>Gerencie sub-bots e grupos em tempo real</p>
+            <div class="status-bar" id="statusBar">
+                <span>🟢 Bot Online</span>
+                <span id="uptime">Tempo: --</span>
+                <span id="gruposCount">Grupos: --</span>
+                <span id="horaAtual">Hora: --</span>
+            </div>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-button active" onclick="openTab('subbots')">Sub-bots</button>
+            <button class="tab-button" onclick="openTab('grupos')">Grupos</button>
+            <button class="tab-button" onclick="openTab('status')">Status</button>
+        </nav>
+
+        <div class="tab-content">
+            <!-- ABA SUB-BOTS -->
+            <div id="subbots" class="tab-pane active">
+                <div class="dashboard">
+                    <div class="card">
+                        <h2>➕ Criar Sub-bot</h2>
+                        <form id="createForm">
+                            <input type="text" id="number" placeholder="Número (ex: 558899999999)" required>
+                            <input type="text" id="nomebot" placeholder="Nome do Bot" value="NeuraBOT">
+                            <input type="text" id="de_qm" placeholder="Responsável">
+                            <button type="submit">Criar Sub-bot</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h2>📋 Sub-bots Ativos</h2>
+                        <div id="subbotsList" class="list-container">
+                            <!-- Lista será carregada via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA GRUPOS -->
+            <div id="grupos" class="tab-pane">
+                <div class="card">
+                    <h2>👥 Grupos Gerenciados</h2>
+                    <div class="filters">
+                        <input type="text" id="searchGrupos" placeholder="🔍 Buscar grupo..." onkeyup="filterGrupos()">
+                    </div>
+                    <div id="gruposList" class="list-container">
+                        <!-- Lista de grupos será carregada via JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA STATUS -->
+            <div id="status" class="tab-pane">
+                <div class="dashboard">
+                    <div class="card status-card">
+                        <h2>📊 Status do Sistema</h2>
+                        <div class="status-info">
+                            <div class="status-item">
+                                <span class="label">🕒 Tempo Online:</span>
+                                <span class="value" id="statusUptime">--</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">👥 Grupos Ativos:</span>
+                                <span class="value" id="statusGrupos">--</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">🤖 Sub-bots:</span>
+                                <span class="value" id="statusSubbots">--</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">🟢 Status:</span>
+                                <span class="value online">Online</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Sub-bot -->
+    <div id="editSubbotModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('editSubbotModal')">&times;</span>
+            <h2>✏️ Editar Sub-bot</h2>
+            <form id="editSubbotForm">
+                <input type="hidden" id="editSubbotIndex">
+
+                <label>Nome do Bot:</label>
+                <input type="text" id="editSubbotNomebot" required>
+
+                <label>Número:</label>
+                <input type="text" id="editSubbotNumber" required>
+
+                <label>Responsável:</label>
+                <input type="text" id="editSubbotDeQm">
+
+                <label>
+                    <input type="checkbox" id="editSubbotIsSubBotOfc">
+                    Sub-bot Oficial
+                </label>
+
+                <div class="modal-buttons">
+                    <button type="submit">Salvar</button>
+                    <button type="button" onclick="deleteSubbot()" class="delete">Deletar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Configurar Grupo -->
+    <div id="configGrupoModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('configGrupoModal')">&times;</span>
+            <h2>⚙️ Configurar Grupo</h2>
+            <div id="grupoInfo"></div>
+            <form id="configGrupoForm">
+                <input type="hidden" id="configGrupoId">
+
+                <div class="config-grid">
+                    <label class="config-item">
+                        <input type="checkbox" id="configAntilink"
+                            onchange="updateGrupoConfig('antilinkhard', this.checked)">
+                        Anti-link
+                    </label>
+
+                    <label class="config-item">
+                        <input type="checkbox" id="configSoadm" onchange="updateGrupoConfig('soadm', this.checked)">
+                        Somente Admins
+                    </label>
+
+                    <label class="config-item">
+                        <input type="checkbox" id="configWelcome"
+                            onchange="updateGrupoConfig('wellcome.0.welkom', this.checked)">
+                        Welcome
+                    </label>
+
+                    <label class="config-item">
+                        <input type="checkbox" id="configAntifake"
+                            onchange="updateGrupoConfig('antifake', this.checked)">
+                        Anti-fake
+                    </label>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content confirm-modal">
+            <h2>🔔 Confirmar Alteração</h2>
+            <div id="confirmMessage" class="confirm-message">
+                <!-- Mensagem de confirmação será inserida aqui -->
+            </div>
+            <div class="confirm-buttons">
+                <button id="confirmYes" class="confirm-btn confirm-yes">✅ Sim, Confirmar</button>
+                <button id="confirmNo" class="confirm-btn confirm-no">❌ Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

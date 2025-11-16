@@ -1,0 +1,12 @@
+{
+  "name": "neurabot-website",
+  "type": "module",
+  "dependencies": {
+    "express": "^4.18.2",
+    "chalk": "^5.6.2",
+    "cors": "^2.8.5"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}
